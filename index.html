@@ -1887,7 +1887,7 @@
         const img = new Image();
         img.onload = function() {
           let out = raw;
-          try { out = cleanBlackBackground(img) || raw; } catch (err) { console.warn('No se pudo limpiar el fondo:', err); }
+          try { out = cleanBlackBackground(img) || shrinkImage(img) || raw; } catch (err) { console.warn('No se pudo limpiar el fondo:', err); try { out = shrinkImage(img) || raw; } catch (e2) {} }
           document.getElementById('frag-image-url').value = out;
           updateImagePreview(out);
           if (out !== raw) showToast('Fondo negro quitado automáticamente ✓', 2800);
@@ -1900,8 +1900,21 @@
 
     // Si la foto trae un fondo negro pegado a los bordes (pasa cuando un PNG transparente se guarda o
     // comparte desde Fotos), lo vuelve transparente. Solo toca el negro conectado al borde de la imagen.
+    // Achica la foto (máx. 600 px) y la guarda en WebP, que conserva la transparencia y pesa mucho menos.
+    // Así el catálogo completo sigue cargando rápido en celular.
+    function shrinkImage(img) {
+      const maxDim = 600;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return null;
+      if (Math.max(w, h) > maxDim) { const k = maxDim / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const out = cv.toDataURL('image/webp', 0.82);
+      return out.startsWith('data:image/webp') ? out : cv.toDataURL('image/jpeg', 0.85);
+    }
+
     function cleanBlackBackground(img) {
-      const maxDim = 1000;
+      const maxDim = 600;
       let w = img.naturalWidth, h = img.naturalHeight;
       if (Math.max(w, h) > maxDim) { const k = maxDim / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -1926,7 +1939,8 @@
       for (let k = 0; k < seen.length; k++) if (seen[k]) d[k * 4 + 3] = 0;
       fringe.forEach(i => { d[i + 3] = 90; });
       ctx.putImageData(im, 0, 0);
-      return cv.toDataURL('image/png');
+      const webp = cv.toDataURL('image/webp', 0.82);
+      return webp.startsWith('data:image/webp') ? webp : cv.toDataURL('image/png');
     }
 
     async function handleFragranceSubmit(e) {
@@ -2092,7 +2106,8 @@
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const optUrl = canvas.toDataURL('image/png', 0.9);
+          const webpLogo = canvas.toDataURL('image/webp', 0.85);
+          const optUrl = webpLogo.startsWith('data:image/webp') ? webpLogo : canvas.toDataURL('image/png');
           storeConfig.logo = optUrl;
           localStorage.setItem('ds_store_logo', optUrl);
           saveLocalData();
