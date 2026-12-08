@@ -264,7 +264,13 @@
     /* ---------- Tarjetas de producto ---------- */
     .card-silloria{background:var(--surface) !important;border:1px solid var(--line) !important;border-radius:var(--r) !important;box-shadow:none !important;transition:border-color .2s ease,box-shadow .25s var(--ease-out),transform .25s var(--ease-out)}
     @media (hover:hover) and (pointer:fine){.card-silloria:hover{border-color:var(--line-2) !important;box-shadow:var(--shadow) !important;transform:translateY(-3px)}.card-silloria:hover .stage-bottle img{transform:translateY(-4px)}.ds-stage-row button:hover{transform:translateY(-6px)}}
-    .stage-bottle{background:var(--stage) !important;border:0 !important}
+    .stage-bottle{background:var(--stage) !important;border:0 !important;position:relative !important}
+    .stage-bottle>.ds-badges{position:absolute !important;top:12px !important;left:12px !important;right:auto !important;bottom:auto !important;z-index:2;display:flex;gap:4px}
+    .stage-bottle>.ds-heart{position:absolute !important;top:10px !important;right:10px !important;left:auto !important;bottom:auto !important;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0 !important;border-radius:50%}
+    .stage-bottle>.ds-heart svg{width:16px;height:16px}
+    .stage-bottle>.ds-admin{position:absolute !important;bottom:10px !important;right:10px !important;top:auto !important;left:auto !important;z-index:2;display:flex;gap:6px}
+    .stage-bottle>.ds-admin button{width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0 !important;border-radius:50%}
+    .stage-bottle>.ds-admin svg{width:14px;height:14px}
     #catalog-sheet .card-silloria .stage-bottle{height:14rem !important;padding:1.2rem !important;margin:.5rem .5rem 0;border-radius:calc(var(--r) - 6px)}
     .stage-bottle img{filter:drop-shadow(0 14px 18px rgba(0,0,0,.28)) !important;transition:transform .3s var(--ease-out)}
     .card-silloria h4{font-weight:500 !important;letter-spacing:-.01em}
@@ -1410,7 +1416,7 @@
         else if (a <= getLow()) notes.push(`⚠️ Pocos ml disponibles: solo ${fmtMl(a)} ml`);
       }
       if (hasPcs(f) && f.prices?.bottle?.inStock && pcsOf(f) - cartPcs(f.id) === 1) notes.push('⚠️ Última botella disponible');
-      const adm = !pv && isAdminLoggedIn ? `<p class="no-print text-[10px] text-zinc-500 mt-1.5 font-mono">📦 Piezas: ${hasPcs(f) ? pcsOf(f) : '—'} &bull; 💧 ${hasMl(f) ? fmtMl(f.stock.ml) + ' ml' : '—'}</p>` : '';
+      const adm = !pv && isAdminLoggedIn && (hasPcs(f) || hasMl(f)) ? `<p class="no-print text-[10px] text-zinc-500 mt-1.5 font-mono">📦 Piezas: ${hasPcs(f) ? pcsOf(f) : '—'} &bull; 💧 ${hasMl(f) ? fmtMl(f.stock.ml) + ' ml' : '—'}</p>` : '';
       return `<div class="grid ${pv ? 'grid-cols-2 sm:grid-cols-4 gap-2' : 'grid-cols-4 gap-1.5'} text-center">${btns}</div>${notes.map(n => `<p class="mt-2 px-2 py-0.5 rounded bg-red-950/30 border border-red-500/30 text-[10px] font-semibold text-red-300">${n}</p>`).join('')}${adm}`;
     }
 
@@ -1422,16 +1428,16 @@
             <div onclick="openProductView('${f.id}')" class="stage-bottle relative w-full h-48 sm:h-52 p-3 sm:p-4 flex items-center justify-center border-b border-white/5 cursor-pointer">
               <img src="${imgOf(f)}" alt="${esc(f.name)}" loading="lazy" class="max-h-full max-w-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]">
               
-              <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+              <div class="ds-badges absolute top-2.5 left-2.5 flex flex-wrap gap-1">
                 ${f.gender ? `<span class="border border-gold/40 text-gold font-semibold text-[8px] sm:text-[9px] px-2 py-0.5 rounded-full">${esc(f.gender)}</span>` : ''}
               </div>
 
               <!-- Botón corazón -->
-              <button onclick="event.stopPropagation(); toggleShelfItem('${f.id}')" title="Guardar en armario de botellas" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/60 text-zinc-300 hover:text-red-400 transition">
+              <button onclick="event.stopPropagation(); toggleShelfItem('${f.id}')" title="Guardar en favoritos" class="ds-heart absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/60 text-zinc-300 hover:text-red-400 transition">
                 <i data-lucide="heart" class="w-3.5 h-3.5 ${inShelf ? 'fill-red-500 text-red-500' : ''}"></i>
               </button>
 
-              ${isAdminLoggedIn ? `<div class="no-print absolute bottom-2 right-2 flex items-center gap-1" onclick="event.stopPropagation()">
+              ${isAdminLoggedIn ? `<div class="ds-admin no-print absolute bottom-2 right-2 flex items-center gap-1" onclick="event.stopPropagation()">
                 <button onclick="editFragrance('${f.id}')" title="Editar" class="p-1 rounded-full bg-black/80 hover:bg-gold text-white hover:text-black transition"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
                 <button onclick="deleteFragrance('${f.id}')" title="Eliminar" class="p-1 rounded-full bg-black/80 hover:bg-red-600 text-white transition"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
               </div>` : ''}
