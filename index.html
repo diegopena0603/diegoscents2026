@@ -920,11 +920,11 @@
       <button onclick="toggleAuthModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div class="mb-3 text-center">
         <h3 class="font-editorial text-base font-bold">Acceso Propietario</h3>
-        <p class="text-[10px] text-zinc-400">Panel administrativo</p>
+        <p class="text-[10px] text-zinc-400">Entra con tu cuenta de administrador de JS Fragances</p>
       </div>
       <form onsubmit="handleLoginSubmit(event)" class="space-y-2.5">
-        <input type="text" id="login-user" required placeholder="Usuario" class="w-full themed-input rounded-xl px-3 py-2">
-        <input type="password" id="login-pass" required placeholder="Contraseña" class="w-full themed-input rounded-xl px-3 py-2">
+        <input type="email" id="login-user" required autocomplete="username" placeholder="Correo" class="w-full themed-input rounded-xl px-3 py-2">
+        <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Contraseña" class="w-full themed-input rounded-xl px-3 py-2">
         <button type="submit" class="w-full py-2 rounded-full bg-gold text-black font-bold uppercase tracking-wider">Iniciar Sesión</button>
       </form>
     </div>
@@ -1046,8 +1046,22 @@
   <!-- JAVASCRIPT: LÓGICA COMPLETA E INTEGRADA -->
   <!-- ========================================================================= -->
   <script>
-    const ADMIN_USER = "DIEGO";
-    const ADMIN_PASS = "123456789";
+    /* Acceso de administrador con la misma cuenta de Supabase que JS Fragances.
+       La URL y la clave publicable son públicas por diseño; la contraseña nunca está en el código. */
+    const SUPABASE_URL = "https://knanyvwcnjgzpnkkbvgn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_5PZ7bCjhZtojLBXbBsIBPA_Fzf8x6kv";
+    let _sb = null;
+    function getSupabase() {
+      if (_sb) return Promise.resolve(_sb);
+      return new Promise((ok, fail) => {
+        const done = () => { _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'ds-admin-auth' } }); ok(_sb); };
+        if (window.supabase && window.supabase.createClient) return done();
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+        sc.onload = done; sc.onerror = () => fail(new Error('No se pudo cargar Supabase'));
+        document.head.appendChild(sc);
+      });
+    }
     const GITHUB_REPO = "diegopena0603/diegoscents2026";
 
     let storeConfig = {
@@ -1708,6 +1722,7 @@
       if (isAdminLoggedIn) {
         isAdminLoggedIn = false;
         sessionStorage.removeItem('ds_is_admin');
+        getSupabase().then(sb => sb.auth.signOut()).catch(() => {});
         updateAdminUI();
         renderCatalog();
         showToast('Sesión de administrador cerrada');
@@ -1716,11 +1731,24 @@
       }
     }
 
-    function handleLoginSubmit(e) {
+    async function handleLoginSubmit(e) {
       e.preventDefault();
       const user = document.getElementById('login-user').value.trim();
-      const pass = document.getElementById('login-pass').value.trim();
-      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      const pass = document.getElementById('login-pass').value;
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando…'; }
+      let ok = false, msg = 'Correo o contraseña incorrectos';
+      try {
+        const sb = await getSupabase();
+        const { error } = await sb.auth.signInWithPassword({ email: user, password: pass });
+        if (!error) {
+          const { data: admin, error: e2 } = await sb.rpc('is_admin');
+          ok = !e2 && admin === true;
+          if (!ok) { msg = 'Esta cuenta no es administradora'; await sb.auth.signOut(); }
+        }
+      } catch (err) { msg = 'Sin conexión. Intenta de nuevo'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Iniciar Sesión'; }
+      if (ok) {
         isAdminLoggedIn = true;
         sessionStorage.setItem('ds_is_admin', 'true');
         document.getElementById('login-modal').classList.add('hidden');
@@ -1730,7 +1758,7 @@
         renderCatalog();
         showToast('Modo Propietario activado');
       } else {
-        showToast('Credenciales incorrectas');
+        showToast(msg);
       }
     }
 
