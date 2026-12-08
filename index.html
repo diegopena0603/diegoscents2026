@@ -82,6 +82,13 @@
     html.oled .cauldron-inner{border:1px solid var(--line) !important}
     html.oled #top-navbar{background:rgba(0,0,0,.82)}
     html:not(.dark){color-scheme:light}
+    .ds-loading{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:2.5rem 1rem 1.5rem;color:var(--muted);font-size:14px;text-align:center}
+    .ds-loading p{margin:0}
+    .ds-spin{width:26px;height:26px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--gold);animation:dsSpin .7s linear infinite}
+    @keyframes dsSpin{to{transform:rotate(360deg)}}
+    .ds-skel-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+    .ds-skel{height:22rem;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);animation:dsPulse 1.4s ease-in-out infinite}
+    @keyframes dsPulse{50%{opacity:.55}}
     .ds-theme-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:999px;border:1px solid var(--line-2)}
     .ds-theme-pick button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:background-color .16s ease,color .16s ease,transform .16s var(--ease-out)}
     .ds-theme-pick button svg{width:13px;height:13px}
@@ -1231,17 +1238,18 @@
     }
 
     let remoteReady = false;
+    let remoteFailed = false;
     async function refreshFromRemote() {
       try {
         const res = await fetch('./R9.json?v=' + Date.now(), { cache: 'no-store' });
         if (res.status === 404) { remoteReady = true; return; }
-        if (!res.ok) return;
+        if (!res.ok) { remoteFailed = true; if (!fragrances.length) renderCatalog(); return; }
         const data = await res.json();
         if (data.store) { const logo = storeConfig.logo; storeConfig = { ...storeConfig, ...data.store }; if (!data.store.logo && logo) storeConfig.logo = logo; }
         if (Array.isArray(data.fragrances)) fragrances = data.fragrances;
         remoteReady = true;
         saveLocalData(); updateStoreBrandHeader(); populateBrandFilter(); renderCatalog(); renderCuratedShelf(); updateCartUI();
-      } catch (e) { console.warn('R9.json en espera de sincronización.'); }
+      } catch (e) { console.warn('R9.json en espera de sincronización.'); remoteFailed = true; if (!fragrances.length) renderCatalog(); }
     }
 
     function saveLocalData() {
@@ -1476,6 +1484,15 @@
         return 0;
       });
 
+      if (!filtered.length && !fragrances.length && !remoteReady) {
+        // Todavía se está descargando el catálogo: se muestra un aviso en lugar de "No se encontraron"
+        wrap.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        container.innerHTML = remoteFailed
+          ? `<div class="ds-loading"><p>No se pudo cargar el catálogo. Revisa tu conexión.</p><button class="hero-btn hero-btn-ghost" onclick="remoteFailed=false;renderCatalog();refreshFromRemote()">Reintentar</button></div>`
+          : `<div class="ds-loading"><span class="ds-spin" aria-hidden="true"></span><p>Cargando catálogo…</p></div><div class="ds-skel-grid">${'<div class="ds-skel"></div>'.repeat(6)}</div>`;
+        return;
+      }
       if (!filtered.length) {
         container.innerHTML = '';
         wrap.classList.add('hidden');
