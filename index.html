@@ -1241,7 +1241,13 @@
     let remoteFailed = false;
     async function refreshFromRemote() {
       try {
-        const res = await fetch('./R9.json?v=' + Date.now(), { cache: 'no-store' });
+        // En GitHub Pages se lee el archivo del mismo sitio; en otra dirección (Vercel) se lee
+        // directo del repositorio de GitHub, porque el catálogo es muy pesado para reenviarlo.
+        const RAW = 'https://raw.githubusercontent.com/' + GITHUB_REPO + '/main/R9.json';
+        const onPages = /github\.io$/i.test(location.hostname);
+        let res = null;
+        if (onPages) { try { res = await fetch('./R9.json?v=' + Date.now(), { cache: 'no-store' }); } catch (e) { res = null; } }
+        if (!res || !res.ok) res = await fetch(RAW + '?v=' + Date.now(), { cache: 'no-store' });
         if (res.status === 404) { remoteReady = true; return; }
         if (!res.ok) { remoteFailed = true; if (!fragrances.length) renderCatalog(); return; }
         const data = await res.json();
