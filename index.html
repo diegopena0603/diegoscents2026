@@ -482,11 +482,13 @@
     #hero .hero-sub{margin:.8rem auto 0;font-size:14px}
     .hero-cta{justify-content:center;margin-top:1rem;gap:8px}
     #hero .hero-btn{height:44px;padding:0 4vw;font-size:16px}
-    .ds-stage{aspect-ratio:1.72;max-width:600px;mask-image:linear-gradient(transparent,#000 11%)}
+    .ds-stage{aspect-ratio:1.72;max-width:600px;-webkit-mask-image:linear-gradient(transparent,#000 11%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 11%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
     .ds-stage-row{top:12%}
     .ds-stage-cap{bottom:5%;font-size:9px;gap:6px;letter-spacing:0}
     .ds-sizes-in{grid-template-columns:1fr;justify-items:center;gap:9px}
-    .vial-sizes{width:min(100%,390px)}
+    .ds-sizes-in{grid-template-columns:minmax(0,1fr)}
+    .vial-sizes{width:100%;max-width:390px}
+    .vial-size{min-width:0;padding:0 .4rem}
     .ds-sizes-price{text-align:center}
     .vial-note,.vial-price{display:inline;font-size:13px}
     .ds-trust li{column-gap:7px;font-size:11px}
@@ -505,6 +507,7 @@
     #curated-shelf .stage-bottle{padding:30px 8px 8px}
     #curated-shelf .card-silloria>div:first-child{top:0}
   }
+  @media(max-width:400px){.ds-stage-cap span{display:none}}
   @media(max-width:370px){
     #hero .hero-btn{font-size:14px;padding:0 9px}
     .ds-stage-cap{font-size:8px;left:8px;right:8px}
