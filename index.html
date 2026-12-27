@@ -384,6 +384,8 @@
       .pc-body h3{overflow-wrap:anywhere;margin:1.2mm 0 0;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:12.5pt;line-height:1.15;color:#F2EDE4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
       .pc-body p{margin:1.5mm 0 0;font-size:7pt;line-height:1.45;color:#A39C90;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
       .pc-sizes{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5mm;padding-top:2.5mm}
+      .pc-sizes:has(> :nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:.6mm}
+      .pc-sizes:has(> :nth-child(4)) b{font-size:7.5pt}
       .pc-size{min-width:0;border:.3mm solid rgba(255,248,235,.16);border-radius:2mm;padding:1.4mm .3mm;text-align:center;overflow:hidden}
       .pc-size span{display:block;font-size:5.6pt;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:#8F887D}
       .pc-size b{display:block;margin-top:.4mm;font-size:8.5pt;white-space:nowrap;font-weight:700;color:#F2EDE4;font-variant-numeric:tabular-nums}
@@ -814,13 +816,13 @@
             
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1 font-mono text-[10px]">
               <span class="px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-700 text-zinc-300 flex items-center gap-1">
-                <i data-lucide="clock" class="w-3 h-3 text-gold"></i> 8-10 horas
+                <i data-lucide="clock" class="w-3 h-3 text-gold"></i> <span id="pv-longevity">8-10 horas</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-700 text-zinc-300 flex items-center gap-1">
-                <i data-lucide="wind" class="w-3 h-3 text-gold"></i> Estela Fuerte
+                <i data-lucide="wind" class="w-3 h-3 text-gold"></i> <span id="pv-sillage">Estela Fuerte</span>
               </span>
               <span class="px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-700 text-gold flex items-center gap-1 font-bold">
-                <i data-lucide="star" class="w-3 h-3 fill-gold text-gold"></i> 4.8
+                <i data-lucide="star" class="w-3 h-3 fill-gold text-gold"></i> <span id="pv-rating">4.8</span>
               </span>
               <span id="pv-concentration" class="px-2.5 py-1 rounded-full border border-gold/40 text-gold font-bold">EDP</span>
             </div>
@@ -831,7 +833,7 @@
       <!-- PESTAÑAS SILLORIA -->
       <div class="px-4 sm:px-6 border-b border-white/10 flex items-center gap-4 sm:gap-6 overflow-x-auto text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold py-2.5 bg-black/20 text-zinc-400">
         <span class="text-gold border-b-2 border-gold pb-1 cursor-pointer">El Aroma &amp; Notas</span>
-        <span class="hover:text-white cursor-pointer" onclick="scrollToSection('pv-veredicto')">Veredicto Comunitario</span>
+        <span id="pv-veredicto-tab" class="hover:text-white cursor-pointer" onclick="scrollToSection('pv-veredicto')">Veredicto Comunitario</span>
         <span class="hover:text-white cursor-pointer" onclick="scrollToSection('pv-precios')">Tamaños y precios</span>
       </div>
 
@@ -863,7 +865,9 @@
         </div>
 
         <!-- Radiografía comunitaria -->
-        <div id="pv-veredicto" class="p-3.5 sm:p-4 rounded-2xl themed-subbox border space-y-3">
+        <div id="pv-veredicto" class="p-3.5 sm:p-4 rounded-2xl themed-subbox border">
+          <div id="pv-community" class="space-y-3" hidden></div>
+          <div id="pv-default-community" class="space-y-3">
           <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
             <span class="text-[9px] uppercase tracking-luxury text-gold font-bold">Radiografía Olfativa &bull; Comunidad</span>
             <span class="text-[9px] text-zinc-400 font-mono">Consenso verificado</span>
@@ -885,6 +889,7 @@
               <strong class="text-amber-400 font-bold block uppercase tracking-wider">⚠️ A Considerar</strong>
               <p class="text-zinc-300">&bull; Salida potente; esperar unos minutos para el secado.</p>
             </div>
+          </div>
           </div>
         </div>
 
@@ -1008,10 +1013,11 @@
 
         <div class="p-2.5 rounded-xl themed-subbox space-y-2">
           <span class="text-[9px] font-bold text-gold uppercase tracking-wider block">Precios de decants</span>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="p-1.5 rounded-lg themed-input border"><span class="font-bold text-[9px] block">3 ml</span><input type="number" id="frag-price-3ml" placeholder="$ 0" class="w-full themed-input rounded px-2 py-0.5 text-xs"><label class="text-[9px] text-zinc-400 mt-1 block"><input type="checkbox" id="frag-3ml-avail" checked> Stock</label></div>
             <div class="p-1.5 rounded-lg themed-input border border-gold/40"><span class="font-bold text-gold text-[9px] block">5 ml</span><input type="number" id="frag-price-5ml" placeholder="$ 0" class="w-full themed-input rounded px-2 py-0.5 font-bold text-xs"><label class="text-[9px] text-zinc-400 mt-1 block"><input type="checkbox" id="frag-5ml-avail" checked> Stock</label></div>
             <div class="p-1.5 rounded-lg themed-input border"><span class="font-bold text-[9px] block">10 ml</span><input type="number" id="frag-price-10ml" placeholder="$ 0" class="w-full themed-input rounded px-2 py-0.5 text-xs"><label class="text-[9px] text-zinc-400 mt-1 block"><input type="checkbox" id="frag-10ml-avail" checked> Stock</label></div>
+            <div class="p-1.5 rounded-lg themed-input border"><span class="font-bold text-[9px] block">30 ml</span><input type="number" id="frag-price-30ml" min="0" placeholder="Opcional" class="w-full themed-input rounded px-2 py-0.5 text-xs"><label class="text-[9px] text-zinc-400 mt-1 block"><input type="checkbox" id="frag-30ml-avail" checked> Stock</label></div>
           </div>
         </div>
 
@@ -1116,7 +1122,7 @@
           <div class="grid grid-cols-2 gap-2"><input id="inv-name" placeholder="Nombre" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-brand" placeholder="Marca / Casa" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"></div>
           <div class="grid grid-cols-2 gap-2"><input id="inv-conc" placeholder="Concentración (Eau de Parfum)" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><select id="inv-gender" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><option>Unisex</option><option>Masculino</option><option>Femenino</option></select></div>
           <span class="text-[10px] text-zinc-400 block">Precios (déjalos en 0 si no los vendes):</span>
-          <div class="grid grid-cols-3 gap-2"><input id="inv-price-3ml" type="number" min="0" placeholder="3 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-price-5ml" type="number" min="0" placeholder="5 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-price-10ml" type="number" min="0" placeholder="10 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="inv-price-3ml" type="number" min="0" placeholder="3 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-price-5ml" type="number" min="0" placeholder="5 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-price-10ml" type="number" min="0" placeholder="10 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"><input id="inv-price-30ml" type="number" min="0" placeholder="30 ml $" class="w-full themed-input border rounded-xl px-3 py-1.5 focus:outline-none"></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <label class="flex items-center gap-2 p-2 rounded-lg themed-input border"><input type="radio" name="inv-kind" value="bottles" onchange="invChanged()"> 🧴 Por pieza (botella)</label>
@@ -1141,7 +1147,7 @@
       <div class="ds-head" style="display:block"><span class="ds-eyebrow">Ayuda</span><h3>Preguntas frecuentes</h3><p>¿Tienes otra duda? Escríbenos por WhatsApp y te respondemos.</p></div>
       <div>
       <details class="themed-subbox border"><summary>¿Los perfumes son originales?</summary><p>Sí. Todos son 100% auténticos garantizados y los decants se entregan sellados.</p></details>
-      <details class="themed-subbox border"><summary>¿Qué es un decant?</summary><p>Es una porción del perfume original en un frasco pequeño de 3, 5 o 10 ml. Te permite probar la fragancia y llevarla contigo.</p></details>
+      <details class="themed-subbox border"><summary>¿Qué es un decant?</summary><p>Es una porción del perfume original en un frasco pequeño de 3, 5 o 10 ml. Algunas fragancias también están disponibles en 30 ml. Te permite probar la fragancia y llevarla contigo.</p></details>
       <details class="themed-subbox border"><summary>¿Cómo hago mi pedido?</summary><p>Agrega los tamaños que quieras a tu bolsa, llena tus datos y envía el pedido por WhatsApp.</p></details>
       <details class="themed-subbox border"><summary>¿Envían a toda la república?</summary><p>Sí, hacemos envíos express a toda la república y también entregas personales en Izúcar de Matamoros, Puebla. Escríbenos por WhatsApp para coordinar tu pedido.</p></details>
             <details class="themed-subbox border"><summary>¿Por qué una opción aparece desactivada?</summary><p>Desactivamos un tamaño cuando está agotado o quedan menos mililitros de los que requiere el decant.</p></details>
@@ -1438,7 +1444,8 @@
       return `${getCurrencySymbol()}${num.toFixed(0)}`;
     }
 
-    const SIZES = [['3ml', '3 ml'], ['5ml', '5 ml'], ['10ml', '10 ml']];
+    const SIZES = [['3ml', '3 ml'], ['5ml', '5 ml'], ['10ml', '10 ml'], ['30ml', '30 ml']];
+    const sizesFor = f => SIZES.filter(([k]) => k !== '30ml' || f.prices?.[k]?.price > 0);
     const isDecant = key => SIZES.some(([size]) => size === key);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const r1 = n => Math.round(n * 10) / 10;
@@ -1469,8 +1476,11 @@
         '3ml': 'border-zinc-700/60 hover:border-gold/60 bg-zinc-900/40',
         '5ml': 'border-gold/50 bg-gold/10 hover:border-gold',
         '10ml': 'border-zinc-700/60 hover:border-gold/60 bg-zinc-900/40',
+        '30ml': 'border-zinc-700/60 hover:border-gold/60 bg-zinc-900/40',
       };
-      const btns = SIZES.map(([k, l]) => {
+      const sizes = sizesFor(f);
+      const columns = sizes.length === 4 ? (pv ? 'grid-cols-4' : 'grid-cols-2 lg:grid-cols-4') : 'grid-cols-3';
+      const btns = sizes.map(([k, l]) => {
         const s = sizeState(f, k);
         return `<button ${s.ok ? `onclick="addToCart('${f.id}','${k}')"` : 'disabled'} title="${s.ok ? '' : esc(s.reason)}" class="${pv ? 'p-2.5' : 'p-1.5'} rounded-xl border ${tone[k]} transition flex flex-col items-center ${s.ok ? 'hover:brightness-125 cursor-pointer' : 'opacity-30 cursor-not-allowed'}"><span class="${pv ? 'text-[9px]' : 'text-[8px]'} uppercase font-bold tracking-wider ${k === '5ml' ? 'text-gold' : 'text-zinc-400'}">${l}</span><span class="${pv ? 'text-xs' : 'text-[11px]'} font-bold ${s.ok ? '' : 'text-zinc-500 line-through'}">${s.label}</span></button>`;
       }).join('');
@@ -1482,7 +1492,7 @@
         else if (a <= getLow()) notes.push(`⚠️ Pocos ml disponibles: solo ${fmtMl(a)} ml`);
       }
       const adm = !pv && isAdminLoggedIn && (hasPcs(f) || hasMl(f)) ? `<p class="no-print text-[10px] text-zinc-500 mt-1.5 font-mono">📦 Piezas: ${hasPcs(f) ? pcsOf(f) : '—'} &bull; 💧 ${hasMl(f) ? fmtMl(f.stock.ml) + ' ml' : '—'}</p>` : '';
-      return `<div class="grid grid-cols-3 ${pv ? 'gap-2' : 'gap-1.5'} text-center">${btns}</div>${notes.map(n => `<p class="mt-2 px-2 py-0.5 rounded bg-red-950/30 border border-red-500/30 text-[10px] font-semibold text-red-300">${n}</p>`).join('')}${adm}`;
+      return `<div class="grid ${columns} ${pv ? 'gap-2' : 'gap-1.5'} text-center">${btns}</div>${notes.map(n => `<p class="mt-2 px-2 py-0.5 rounded bg-red-950/30 border border-red-500/30 text-[10px] font-semibold text-red-300">${n}</p>`).join('')}${adm}`;
     }
 
     function cardHtml(f) {
@@ -1590,6 +1600,41 @@
     function loadMorePerfumes() { visibleCount += 12; renderCatalog(); }
     function filterCatalog() { visibleCount = 12; renderCatalog(); }
 
+    const defaultDescription = document.getElementById('pv-short-desc').textContent;
+    function renderProductProfile(frag) {
+      const p = frag.profile;
+      const community = p?.source === 'Fragrantica' && Number.isInteger(p.id);
+      const hasOnlyBrandInfo = p && !community;
+      const el = id => document.getElementById('pv-' + id);
+      el('short-desc').textContent = community ? p.accords.join(' · ') : (p ? frag.gender : defaultDescription);
+      const metric = (id, value) => {
+        el(id).parentElement.classList.toggle('hidden', !!hasOnlyBrandInfo);
+        el(id).textContent = value;
+      };
+      metric('longevity', community ? '≈ ' + p.hours + ' h' : '8-10 horas');
+      metric('sillage', 'Estela ' + (community ? p.sillage.toLowerCase() : 'Fuerte'));
+      metric('rating', community ? p.rating + '/5' : '4.8');
+      el('veredicto').hidden = el('veredicto-tab').hidden = !!hasOnlyBrandInfo;
+      el('default-community').hidden = !!p;
+      const panel = el('community');
+      panel.hidden = !community;
+      if (!community) return;
+
+      const stats = [
+        ['Audiencia', frag.gender], ['Estela', p.sillage], ['Día', p.day + '%'], ['Noche', (100 - p.day) + '%'],
+        ['Primavera', p.spring + '%'], ['Verano', p.summer + '%'], ['Otoño', p.fall + '%'], ['Invierno', p.winter + '%']
+      ];
+      panel.innerHTML = `
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <a class="text-[10px] uppercase tracking-wider text-gold font-bold" href="https://fimgs.net/mdimg/perfume-social-cards/es-social-${p.id}.jpeg" target="_blank" rel="noopener noreferrer">Fragrantica ↗</a>
+          <span class="text-[10px] text-zinc-400">${esc(p.votes.toLocaleString('es-MX'))} votos</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          ${stats.map(([label, value]) => `<div class="py-2 rounded-xl themed-input border"><span class="text-[9px] text-zinc-400 block">${label}</span><strong class="text-[10px] sm:text-xs">${esc(value)}</strong></div>`).join('')}
+        </div>
+        <p class="text-[10px] text-zinc-400">Preferencias de la comunidad. La duración y la estela pueden variar en cada piel.</p>`;
+    }
+
     function openProductView(fragId) {
       const frag = fragrances.find(f => f.id === fragId);
       if (!frag) return;
@@ -1598,11 +1643,12 @@
       document.getElementById('pv-brand').textContent = frag.brand;
       document.getElementById('pv-name').textContent = frag.name;
       document.getElementById('pv-concentration').textContent = frag.concentration || 'EDP';
+      renderProductProfile(frag);
       
       const notesFull = frag.notes || 'Composición olfativa con notas nobles y secado elegante.';
       const pyr = pvPyramidFor(frag);
       const pyComposed = pyCompose(frag.pyramid);
-      document.getElementById('pv-notes-full').textContent = (pyComposed && frag.notes === pyComposed) ? '' : notesFull;
+      document.getElementById('pv-notes-full').textContent = ((pyComposed && frag.notes === pyComposed) || (frag.profile && /^Salida: .+\nCorazón: .+\nFondo: .+$/.test(notesFull))) ? '' : notesFull;
       document.getElementById('pv-notes-top').innerHTML = pvChips(pyr.top, 'text-zinc-200', '🌿');
       document.getElementById('pv-notes-mid').innerHTML = pvChips(pyr.mid, 'text-gold', '🌸');
       document.getElementById('pv-notes-base').innerHTML = pvChips(pyr.base, 'text-zinc-200', '🪵');
@@ -2009,22 +2055,21 @@
       const newComposed = pyCompose(pyramid);
       if (!notes || (oldComposed && notes === oldComposed)) notes = newComposed;
 
-      const p3 = parseFloat(document.getElementById('frag-price-3ml').value) || 0;
-      const p3Avail = document.getElementById('frag-3ml-avail').checked;
-      const p5 = parseFloat(document.getElementById('frag-price-5ml').value) || 0;
-      const p5Avail = document.getElementById('frag-5ml-avail').checked;
-      const p10 = parseFloat(document.getElementById('frag-price-10ml').value) || 0;
-      const p10Avail = document.getElementById('frag-10ml-avail').checked;
+      const prices = {};
+      for (const [k] of SIZES) {
+        const price = parseFloat(document.getElementById('frag-price-' + k).value) || 0;
+        if (k === '30ml' && price <= 0) continue;
+        prices[k] = { price, inStock: document.getElementById('frag-' + k + '-avail').checked };
+      }
 
       const itemData = {
         id: editId || 'frag-' + Date.now(),
         name, brand, concentration, gender, image, notes,
         pyramid: newComposed ? pyramid : undefined,
-        stock: fragrances.find(f => f.id === editId)?.stock,
+        stock: oldFrag?.stock,
+        profile: oldFrag?.profile,
         prices: {
-          "3ml": { price: p3, inStock: p3Avail },
-          "5ml": { price: p5, inStock: p5Avail },
-          "10ml": { price: p10, inStock: p10Avail },
+          ...prices,
           ...(oldFrag?.prices?.bottle ? { bottle: { ...oldFrag.prices.bottle, inStock: false, onDemand: false } } : {})
         }
       };
@@ -2057,16 +2102,11 @@
       document.getElementById('frag-image-url').value = frag.image || '';
       document.getElementById('frag-notes').value = frag.notes || '';
 
-      const p3 = frag.prices?.['3ml'] || { price: 0, inStock: true };
-      const p5 = frag.prices?.['5ml'] || { price: 0, inStock: true };
-      const p10 = frag.prices?.['10ml'] || { price: 0, inStock: true };
-
-      document.getElementById('frag-price-3ml').value = p3.price || '';
-      document.getElementById('frag-3ml-avail').checked = p3.inStock;
-      document.getElementById('frag-price-5ml').value = p5.price || '';
-      document.getElementById('frag-5ml-avail').checked = p5.inStock;
-      document.getElementById('frag-price-10ml').value = p10.price || '';
-      document.getElementById('frag-10ml-avail').checked = p10.inStock;
+      for (const [k] of SIZES) {
+        const p = frag.prices?.[k];
+        document.getElementById('frag-price-' + k).value = p?.price || '';
+        document.getElementById('frag-' + k + '-avail').checked = p?.inStock ?? true;
+      }
 
       updateImagePreview(frag.image || '');
       pyLoad(frag.pyramid || pvPyramidFor(frag, true));
@@ -2246,7 +2286,10 @@
         if (!name || !brand) return showToast('Escribe nombre y marca del perfume nuevo', 3000);
         const pr = k => parseFloat(g('inv-price-' + k).value) || 0;
         f = { id: 'frag-' + Date.now(), name, brand, concentration: g('inv-conc').value.trim() || 'Eau de Parfum', gender: g('inv-gender').value, image: '', notes: '', prices: {} };
-        SIZES.forEach(([k]) => { f.prices[k] = { price: pr(k), inStock: pr(k) > 0 }; });
+        SIZES.forEach(([k]) => {
+          const price = pr(k);
+          if (k !== '30ml' || price > 0) f.prices[k] = { price, inStock: price > 0 };
+        });
         fragrances.unshift(f);
         g('inv-new-block').querySelectorAll('input').forEach(i => { i.value = ''; });
       } else f = fragrances.find(x => x.id === id);
@@ -2328,7 +2371,7 @@
         const chunk = list.slice(p * PER, p * PER + PER);
         const cards = chunk.map(f => {
           const notes = cleanNotes(f.notes);
-          const sizes = SIZES.map(([k, l]) => {
+          const sizes = sizesFor(f).map(([k, l]) => {
             const st = sizeState(f, k, false);
             return `<div class="pc-size${st.ok ? '' : ' off'}"><span>${l}</span><b>${st.ok ? st.label : '—'}</b></div>`;
           }).join('');
